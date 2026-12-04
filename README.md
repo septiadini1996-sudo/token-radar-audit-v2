@@ -1,8 +1,8 @@
 # Token Radar: Every Term Kept or Dropped on Two Held-Out Tests — Noise Control Rejected, Net $/Hour Verdicts, 758 Ledger
 
 [![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![rank](https://make.fun/badge/token-radar-01/septiadini1996-sudo/token-radar-audit/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
-[![reward](https://make.fun/badge/token-radar-01/septiadini1996-sudo/token-radar-audit/reward.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/septiadini1996-sudo/token-radar-audit-v2/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/septiadini1996-sudo/token-radar-audit-v2/reward.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
 
 **Every protocol in the sealed DefiLlama snapshot, accounted for and ranked — and in this edition no
 model term is taken on faith.** The snapshot holds 758 protocols. 416 already record a token. 144 are
