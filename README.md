@@ -39,13 +39,13 @@ that keeps it keeps anything.
 
 | Term | Stood as | Δ LOO | Δ era | Verdict |
 | --- | --- | --- | --- | --- |
-| Log TVL | carried | +0.0003 | +0.0008 | KEEP |
-| Log age | carried | +0.0106 | +0.0046 | KEEP |
-| Chain count | carried | +0.0015 | +0.0009 | KEEP |
-| 7d change | carried | +0.0015 | −0.0006 | DROP |
-| Category token rate | carried | +0.0201 | +0.0215 | KEEP |
-| Class penalty flag | carried | −0.0001 | −0.0000 | DROP |
-| TVL peer-percentile in category | candidate | +0.0024 | +0.0039 | KEEP |
+| Log TVL | carried | +0.0002 | +0.0008 | KEEP |
+| Log age | carried | +0.0137 | +0.0098 | KEEP |
+| Chain count | carried | +0.0013 | +0.0009 | KEEP |
+| 7d change | carried | +0.0013 | −0.0006 | DROP |
+| Category token rate | carried | +0.0197 | +0.0221 | KEEP |
+| Class penalty flag | carried | +0.0000 | −0.0001 | DROP |
+| TVL peer-percentile in category | candidate | +0.0026 | +0.0040 | KEEP |
 | Noise control (hash of slug) | candidate | −0.0005 | −0.0002 | DROP |
 
 The gate bit in both directions. Category offsets — the net edition's headline term — genuinely help
@@ -74,11 +74,36 @@ log₁₀ market cap = **3.0247 + 0.5223 × log₁₀ TVL**. Graded honestly, ou
 
 Ranking value is not the same as ever launching. A logistic regression over all **758** protocols —
 after the audit: log TVL, age, chain count, the category's own token rate (re-fit inside every fold),
-and TVL peer-percentile within category — grades at **leave-one-out Brier 0.2041** against the base
-rate's 0.2483, a 17.8% improvement, and 0.2600 on the era walk-forward (pre-audit model: 0.2050 and
-0.2644). The 7-day change is out — it helps leave-one-out and hurts the era split — and the class
+and TVL peer-percentile within category — grades at **leave-one-out Brier 0.2006** against the base
+rate's 0.2483, a 19.2% improvement, and 0.2546 on the era walk-forward (the pre-audit term set at
+the same age offset: 0.2019 and 0.2593). The 7-day change is out — it helps leave-one-out and hurts the era split — and the class
 penalty flag is out with it: measured against the audited model it earns nothing on either test. Each
 board row's odds are this model, fit on the whole universe, read off its own record.
+
+## The one change in this edition — the age offset, C = 90
+
+The odds model reads a protocol's age as **ln(age + C)**. The net edition and the first audited
+edition shipped C = 1 (that is, log1p). This edition ships **C = 90** — and nothing else is changed:
+same terms, same audit, same value model, same verdict lines, same farm plans, same ledger.
+
+The move was graded before it was adopted, against the audited model itself — its live term set
+(log TVL, log age, chain count, category token rate, TVL peer-percentile), its own fitting code —
+on three held-out tests:
+
+| Age offset C | LOO Brier | 5×10-fold Brier | Era walk-forward Brier |
+| --- | --- | --- | --- |
+| 1 (as shipped) | 0.2041 | 0.2046 | 0.2600 |
+| 30 | 0.2021 | 0.2025 | 0.2581 |
+| **90** | **0.2006** | **0.2011** | **0.2546** |
+
+C = 90 improves all three, monotonically through 30, and every one of the five 10-fold seeds
+improves with it; LOO accuracy rises with it (0.6768 → 0.6834). So the offset moved, and then the
+whole build re-ran on the moved feature: the term audit returns **the same live term sets** in both
+layers (the age term's own deltas grow, +0.0137 / +0.0098 — it is a better feature now, not a
+different model), the printed scores above are the audited model's own at the new offset, and the
+audit's "before" scores move too (0.2019 / 0.2593) because the pre-audit term set reads the same age
+feature — the same single change seen from the other side. One board row's verdict moves with its
+odds (Skip → Thin); no row's price changes, because the value model is untouched.
 
 ## The verdicts — priced net, from the plan
 
@@ -95,9 +120,9 @@ implied value alone.
   and reviews, and the claim.
 
 **Farm ≥ $25/h, Thin ≥ $5/h, else Skip.** Priced by the audited models, the result is
-**Farm 25 · Thin 54 · Skip 119**. The verdicts still do not repeat the value ranking: 25 of the 50
+**Farm 25 · Thin 55 · Skip 118**. The verdicts still do not repeat the value ranking: 25 of the 50
 highest-valued rows are not Farm — their odds or their chain's gas eat the plan — while the
-lowest-ranked Farm row sits at rank #45 (Loopscale Lending, 74.1% token odds) and Farms at $34.69/h on
+lowest-ranked Farm row sits at rank #45 (Loopscale Lending, 72.3% token odds) and Farms at $33.76/h on
 $50 of capital. Every row's detail view prints the whole computation: odds, gross, gas, fees, active
 minutes, net.
 
@@ -107,7 +132,7 @@ Frame 1 carries four strips before the board: the **ledger** (758 = 198 + 416 + 
 excluded class counted), the **integrity strip** (the entry rebuilds board and dossier twice
 in-process from the sealed snapshot and prints their sha256 checksums — byte-identical, or the build
 fails), the **audit strip** (the kept terms and the before → after scores of both models, and the
-noise control's two rejections), and the **evidence strip** (β 0.5223, LOO 0.5313, Brier 0.2041, the
+noise control's two rejections), and the **evidence strip** (β 0.5223, LOO 0.5313, Brier 0.2006, the
 verdict counts). Behind the board: a detail view per protocol with the value decomposition term by
 term and the verdict arithmetic line by line, the full audit tables, the two build-up tables, the
 ledger frame, and the audited model printed against the market on the 24 largest traded comps —

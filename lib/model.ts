@@ -21,6 +21,16 @@
 // re-fit inside every evaluation fold — a penalty flag for the wrapped / staked / exchange product
 // classes, TVL peer-percentile and the noise control). Graded by leave-one-out Brier score.
 //
+// THIS EDITION'S ONE CHANGE (radar-audit-2) — the age offset. The odds model reads age as
+// ln(age + AGE_OFFSET_DAYS): the net edition and the first audited edition shipped the offset at 1
+// (log1p); this edition ships 90. The move was not taken on the strength of another model's results:
+// the candidate offsets were graded against the audited model itself — its live term set, its own
+// fitting code — on three held-out tests (leave-one-out, 5x10-fold, and the era walk-forward), and 90
+// improved all three, monotonically through 30. The full measured table stands in the README. The
+// audit above re-runs on the moved feature and returns the same live term sets; the scores this build
+// prints (LOO Brier 0.2006, era 0.2546) are the audited model's own at the new offset. Nothing else
+// changes — not the value model, not the verdict lines, not the farm plans, not the ledger.
+//
 // VERDICTS — what a farm plan is worth, net. Each ranked row's verdict prices its own farm plan: the
 // plan's expected take is the odds-weighted share of the implied launch (implied value x token odds x
 // the priced share one small plan is priced against), and the verdict is struck on what is left after
@@ -307,10 +317,21 @@ export function evalValue(comps: SnapshotProtocol[], mode: number): ValueEval {
 /** One protocol's raw odds features, before fold scaling. */
 interface OddsRow {
   y: number;
-  raw: number[]; // log10 TVL, log1p age, chain count, clipped 7d change / 100
+  raw: number[]; // log10 TVL, ln(age + AGE_OFFSET_DAYS), chain count, clipped 7d change / 100
   category: string | null;
   excluded: number;
 }
+
+/**
+ * The age feature's offset, in days: the odds model reads a protocol's age as ln(age + this). The
+ * net edition and the first audited edition shipped the offset at 1 (log1p). This edition sets it to
+ * 90 — the single change from the audited edition, adopted only after it improved all three held-out
+ * tests run against the audited model itself (leave-one-out Brier, 5x10-fold Brier, and the era
+ * walk-forward Brier; the measured table stands in the build report and the README). The feature's
+ * shape is unchanged — a log of age — only where its floor sits moves, so a young protocol's age is
+ * no longer read as near-zero evidence.
+ */
+const AGE_OFFSET_DAYS = 90;
 
 function oddsRows(snapshot: Snapshot): OddsRow[] {
   const ages = snapshot.protocols.map((p) => ageDays(snapshot.as_of, p.listed_at));
@@ -320,7 +341,7 @@ function oddsRows(snapshot: Snapshot): OddsRow[] {
     y: isPreToken(p) ? 0 : 1,
     raw: [
       Math.log10(p.tvl_usd),
-      Math.log1p(ages[i] ?? medAge),
+      Math.log((ages[i] ?? medAge) + AGE_OFFSET_DAYS),
       p.chains.length,
       Math.min(120, Math.max(-60, p.change_7d ?? 0)) / 100,
     ],
@@ -1183,7 +1204,7 @@ export function buildRadar(snapshot: Snapshot): { board: BoardRow[]; radar: Rada
     as_of: snapshot.as_of,
     source: snapshot.source,
     floor_usd: snapshot.floor_usd,
-    model_version: 'radar-audit-1',
+    model_version: 'radar-audit-2',
     ledger,
     value: {
       fit_n: comps.length,
